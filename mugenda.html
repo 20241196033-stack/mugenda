@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>無限打（寿司打）</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; }
+
+    #gameArea {
+      position: relative;
+      width: 600px;
+      height: 200px;
+      margin: 20px auto;
+      border: 3px solid #333;
+      overflow: hidden;
+      background: #f8f8f8;
+    }
+
+    #sushi {
+      position: absolute;
+      font-size: 40px;
+      white-space: nowrap;
+    }
+
+    #input {
+      font-size: 24px;
+      margin-top: 20px;
+    }
+
+    .levelBtn {
+      font-size: 20px;
+      margin: 5px;
+      padding: 10px 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>無限打（寿司打）</h1>
+
+  <h2>レベルを選んでね</h2>
+  <button class="levelBtn" onclick="startGame(1)">レベル1</button>
+  <button class="levelBtn" onclick="startGame(2)">レベル2</button>
+  <button class="levelBtn" onclick="startGame(3)">レベル3</button>
+<div>おすすめ：Level2</div>
+  <p>スコア: <span id="score">0</span></p>
+  <p>残り時間: <span id="time">30</span> 秒</p>
+
+  <div id="gameArea">
+    <div id="sushi"></div>
+    <input id="input" placeholder="ここにタイプ" autofocus>
+  </div>
+
+<script>
+// ★ レベルごとのローマ字単語リスト
+const levelWords = {
+  1: [ // 短い
+    "inu","neko","sushi","ramen","mizu","kusa","yama","mori","kaze"
+  ],
+  2: [ // 中くらい
+    "haragahetta","taipingu","momonosekku","susihaumai","osara",
+    "takusanarigatou","korehazettai"
+  ],
+  3: [ // 長い
+    "mendokusaiyonehontouni","kowaisenseinokyoushitsu",
+    "nihongototemoomoshiroi","typinggameomosiroi"
+  ]
+};
+
+let words = []; // 選ばれたレベルの単語リスト
+let current;
+let score = 0;
+let time = 30;
+let speed = 1;
+
+const sushiDiv = document.getElementById("sushi");
+const input = document.getElementById("input");
+const scoreSpan = document.getElementById("score");
+const timeSpan = document.getElementById("time");
+
+let sushiX = 600;
+let sushiY = 80;
+let gameStarted = false;
+
+// レベル開始
+function startGame(level) {
+  if (gameStarted) return;
+  gameStarted = true;
+
+  // レベルごとに単語とスピードを設定
+  words = levelWords[level];
+
+  if (level === 1) speed = 1;
+  if (level === 2) speed = 2;
+  if (level === 3) speed = 4;
+
+  newSushi();
+  moveSushi();
+  startTimer();
+}
+
+// 新しい単語
+function newSushi() {
+  current = words[Math.floor(Math.random() * words.length)];
+  sushiDiv.textContent = current;
+  resetSushiPosition();
+  input.value = "";
+}
+
+// 位置リセット
+function resetSushiPosition() {
+  sushiX = 600;
+  sushiY = Math.random() * 120 + 20;
+}
+
+// 横に流す
+function moveSushi() {
+  sushiX -= speed;
+
+  sushiDiv.style.left = sushiX + "px";
+  sushiDiv.style.top = sushiY + "px";
+
+  if (sushiX < -150) {
+    newSushi();
+  }
+
+  requestAnimationFrame(moveSushi);
+}
+
+// タイプ判定
+input.addEventListener("input", () => {
+  const typed = input.value;
+
+  if (current.startsWith(typed)) return;
+  if (typed === current) return;
+
+  input.value = "";
+});
+
+// 完全一致
+input.addEventListener("input", () => {
+  if (input.value === current) {
+    score += current.length * 10;
+    scoreSpan.textContent = score + "円食べました！";
+    newSushi();
+  }
+});
+
+// タイマー
+function startTimer() {
+  const timer = setInterval(() => {
+    time--;
+    timeSpan.textContent = time;
+
+    if (time <= 0) {
+      clearInterval(timer);
+      sushiDiv.textContent = "ゲーム終了！";
+      input.disabled = true;
+    }
+  }, 1000);
+}
+</script>
+
+</body>
+</html>
